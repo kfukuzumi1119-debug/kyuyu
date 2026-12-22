@@ -63,6 +63,12 @@ def write(rel, s):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     io.open(p, 'w', encoding='utf-8', newline='\n').write(s)
 
+def ld(x): return '<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + '</script>\n'
+
+def crumb_ld(name, url):   # 画面のパンくずと同じ内容
+    return ld({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': '今週は給油の買い時？', 'item': SITE}, {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]})
+
 def page(rel, title, desc, body, depth, extra_head=''):
     up = '../' * depth
     url = SITE + rel.replace('index.html', '')
@@ -95,7 +101,7 @@ def page(rel, title, desc, body, depth, extra_head=''):
 <footer><div class="in">
   <p>価格は都道府県の平均です。お店ごとの価格ではありません。出典：資源エネルギー庁「石油製品価格調査」（<a href="{SRC_URL}">{SRC_URL}</a>）を加工して作成。{jd(DATES[LAST])}（月）時点の調査。</p>
   <p>スタンドの地図：© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
-  <p><a href="https://hibitool.com/">ひびツール</a> ・ <a href="{up}about/">このサイトについて</a> ・ <a href="https://hibitool.com/privacy.html">プライバシーポリシー</a></p>
+  <p><a href="https://hibitool.com/">ひびツール</a> ・ <a href="{up}about/">このサイトについて</a> ・ <a href="https://hibitool.com/yomimono/">読み物</a> ・ <a href="https://hibitool.com/about.html">運営者情報</a> ・ <a href="https://hibitool.com/contact.html">お問い合わせ</a> ・ <a href="https://hibitool.com/privacy.html">プライバシーポリシー</a></p>
 </div></footer>
 <script src="{up}app.js?v={DATES[LAST]}"></script>
 </body>
@@ -184,7 +190,10 @@ body = intro + card_html('神奈川', '神奈川県') + all_table(0) + MAP + f''
 <p class="small">都道府県ごとのページでは、2004年からの価格の推移を見られます。</p></section>'''
 write('index.html', page('index.html', f'今週は給油の買い時？｜都道府県別ガソリン価格（{md(DATES[LAST])}時点）の5段階評価',
                          f'{jd(DATES[LAST])}時点の全国平均はレギュラー{yen(rn["p"])}円。都道府県ごとに、今のガソリン・軽油・灯油の価格がこの1年で安いか高いかを★5段階で表示。推移グラフと近くのスタンドの地図つき。',
-                         body, 0))
+                         body, 0, ld({'@context': 'https://schema.org', '@type': 'WebApplication', 'name': '今週は給油の買い時？', 'url': SITE,
+                                      'description': '都道府県ごとに、今のガソリン・軽油・灯油の価格がこの1年で安いか高いかを5段階で表示するツール',
+                                      'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Web', 'inLanguage': 'ja',
+                                      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'JPY'}})))
 
 # ---------------- 都道府県ページ ----------------
 for name, full, slug, la, lo in PREFS:
@@ -203,7 +212,7 @@ for name, full, slug, la, lo in PREFS:
             + MAP + f'<section class="block"><h2>ほかの都道府県</h2><ul class="prefs">{others}</ul></section>')
     write(f'p/{slug}/index.html', page(f'p/{slug}/index.html', f'{full}のガソリン価格 {md(DATES[LAST])}時点 レギュラー{yen(r["p"])}円｜今週は買い時？',
                                        f'{full}の{jd(DATES[LAST])}時点のガソリン価格はレギュラー{yen(r["p"])}円（先週より{sign(r["d"])}）。この1年の中で「{LABEL[r["s"]]}」。ハイオク・軽油・灯油の価格と2004年からの推移グラフ、近くのスタンドの地図。',
-                                       body, 2, f'<script>window.PREF="{name}";</script>\n'))
+                                       body, 2, f'<script>window.PREF="{name}";</script>\n' + crumb_ld(full, SITE + f'p/{slug}/')))
 
 # ---------------- 見方・出典 ----------------
 about = f'''<p class="crumb"><a href="../">今週は給油の買い時？</a> ＞ このサイトについて</p>
@@ -222,7 +231,7 @@ about = f'''<p class="crumb"><a href="../">今週は給油の買い時？</a> �
 <h2>更新</h2>
 <p>毎週、資源エネルギー庁の公表のあとに更新します（{jd(DATES[LAST])}時点のデータまで）。</p>
 </section>'''
-write('about/index.html', page('about/index.html', '見方・計算方法・出典｜今週は給油の買い時？', '★5段階の付け方、税が変わった週の扱い、データの出典（資源エネルギー庁「石油製品価格調査」・OpenStreetMap）。', about, 1))
+write('about/index.html', page('about/index.html', '見方・計算方法・出典｜今週は給油の買い時？', '★5段階の付け方、税が変わった週の扱い、データの出典（資源エネルギー庁「石油製品価格調査」・OpenStreetMap）。', about, 1, crumb_ld('このサイトについて', SITE + 'about/')))
 
 # ---------------- その他 ----------------
 for fn in ('style.css', 'app.js', 'favicon.svg', 'icon-180.png', 'og-image.png'):
