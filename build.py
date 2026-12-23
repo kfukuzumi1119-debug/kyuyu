@@ -185,15 +185,36 @@ intro = (f'<section class="hero"><h1>今週は給油の買い時？</h1>'
          f'都道府県ごとに、今の価格がこの1年の中で安いか高いかを5段階で表示します。'
          + (f'いま買い時（★4以上）は{len(best)}都道府県です。</p>' if best else 'いまは★4以上（買い時）の都道府県はなく、全体にこの1年で高めの時期です。</p>')
          + f'<div class="pick">{pref_select("神奈川")}{nearest_note()}</div></section>')
+TOP_QA = [('★はどうやって付けていますか？', 'この1年の各週の価格と今の価格を比べ、今より高かった週の割合で決めています。たとえば52週のうち42週が今より高ければ約81%で★5です。税の額が変わったときは、変わったあとの週だけで比べます。'),
+       ('★が多い県は、ほかの県より安いのですか？', '違います。★はその県の中での比べ方です。もともと高い県でも、この1年の中で安ければ★は多くなります。県どうしの安さは価格の列で比べてください。'),
+       ('近所のお店の価格と違うのはなぜ？', '載せているのは都道府県の平均だからです。お店の価格は、立地や会員割引で平均より上にも下にもなります。'),
+       ('価格はいつ更新されますか？', '資源エネルギー庁が毎週月曜に調べた価格を、水曜の公表後に反映します。月曜から水曜のあいだは、前の週の価格が出ています。'),
+       ('来週の価格は分かりますか？', '予想は出していません。推移のグラフと「先週より」「4週前より」の数字から、上がっているか下がっているかを見てください。')]
+HOWTO = '''
+<section class="block tsukaikata"><h2>このページの使い方</h2>
+<ol>
+  <li>都道府県を選ぶか、「現在地から選ぶ」を押します。選んだ県は次に開いたときも残っています。</li>
+  <li>レギュラー・ハイオク・軽油・灯油から、入れる燃料を選びます。</li>
+  <li>★の数を見ます。★4以上ならこの1年の中では安い時期、★2以下なら高い時期です。</li>
+  <li>「価格の推移」のグラフで、下がっている途中か、上がり始めたところかを確かめます。</li>
+</ol></section>
+<section class="block tsukaikata"><h2>こんなときに便利</h2>
+<ul>
+  <li><b>満タンにするか、必要な分だけ入れるか</b>：★が多い週は満タンに、★が少なく価格が下がり続けている週は半分だけ入れて翌週を待つ、という使い分けができます。1Lあたり5円の差は、40L入れると200円です。</li>
+  <li><b>遠出や帰省の前</b>：通り道の県を一覧で見比べると、出発前に入れるか、途中の県で入れるかの参考になります。</li>
+  <li><b>冬の灯油の買い置き</b>：灯油は18Lあたりの価格で出しています。寒くなる前から推移を見ておくと、買い足す時期を決めやすくなります。</li>
+</ul></section>
+<section class="block tsukaikata"><h2>よくある質問</h2><dl>''' + ''.join(f'<dt>{H(q)}</dt><dd>{H(a)}</dd>' for q, a in TOP_QA) + '</dl></section>'
 body = intro + card_html('神奈川', '神奈川県') + all_table(0) + MAP + f'''
 <section class="block"><h2>レギュラーが安い都道府県（今週）</h2><ol class="rank">{''.join(f'<li><a href="p/{p[2]}/">{p[1]}</a> {yen(R["regular"][p[0]]["p"])}円</li>' for p in cheap)}</ol>
-<p class="small">都道府県ごとのページでは、2004年からの価格の推移を見られます。</p></section>'''
+<p class="small">都道府県ごとのページでは、2004年からの価格の推移を見られます。</p></section>''' + HOWTO
 write('index.html', page('index.html', f'今週は給油の買い時？｜都道府県別ガソリン価格（{md(DATES[LAST])}時点）の5段階評価',
                          f'{jd(DATES[LAST])}時点の全国平均はレギュラー{yen(rn["p"])}円。都道府県ごとに、今のガソリン・軽油・灯油の価格がこの1年で安いか高いかを★5段階で表示。推移グラフと近くのスタンドの地図つき。',
                          body, 0, ld({'@context': 'https://schema.org', '@type': 'WebApplication', 'name': '今週は給油の買い時？', 'url': SITE,
                                       'description': '都道府県ごとに、今のガソリン・軽油・灯油の価格がこの1年で安いか高いかを5段階で表示するツール',
                                       'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Web', 'inLanguage': 'ja',
-                                      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'JPY'}})))
+                                      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'JPY'}})
+                         + ld({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in TOP_QA]})))
 
 # ---------------- 都道府県ページ ----------------
 for name, full, slug, la, lo in PREFS:
