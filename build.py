@@ -89,7 +89,7 @@ def page(rel, title, desc, body, depth, extra_head=''):
 <link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{up}icon-180.png">
 <link rel="stylesheet" href="{up}style.css?v={DATES[LAST]}">
-{ADS}{extra_head}</head>
+{'<meta name="robots" content="noindex,follow">' + chr(10) if rel.startswith('p/') else ADS}{extra_head}</head>
 <body>
 <header class="top"><div class="in">
   <a class="logo" href="{up}"><span class="mark">⛽</span><span><b>今週は給油の買い時？</b><small>都道府県別ガソリン価格の5段階評価</small></span></a>
@@ -240,7 +240,8 @@ for fn in ('style.css', 'app.js', 'favicon.svg', 'icon-180.png', 'og-image.png')
 shutil.copytree(os.path.join(HERE, 'data', 'st'), os.path.join(PUB, 'data', 'st'), dirs_exist_ok=True)  # スタンドの位置（stations.py が作る）
 write('CNAME', 'kyuyu.hibitool.com\n')
 write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')
-urls = [SITE, SITE + 'about/'] + [SITE + f'p/{s}/' for _, _, s, *_ in PREFS]
+# AdSense 対策（2026-12-23）：県別ページは文面がほぼ同じなので noindex・広告なし・サイトマップ外
+urls = [SITE, SITE + 'about/']
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + ''.join(f'  <url><loc>{u}</loc><lastmod>{DATES[LAST]}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 print('ok', DATES[LAST], len(urls), 'pages', '全国レギュラー', rn['p'], stars(rn['s']))
